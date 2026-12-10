@@ -1,4 +1,4 @@
-import { initiatePaymentForReservation, applyPaymentStatus, getPaymentByTransactionId, SUPPORTED_METHODS } from "../services/paymentService.js";
+import { initiatePaymentForReservation, applyPaymentStatus, getPaymentByTransactionId, simulatePaymentResult, SUPPORTED_METHODS } from "../services/paymentService.js";
 import { verifyWebhookSignature, mapStatus } from "../services/payments/papiProvider.js";
 
 export const getPaymentMethods = async (req, res) => {
@@ -6,8 +6,8 @@ export const getPaymentMethods = async (req, res) => {
 };
 
 export const initiatePayment = async (req, res) => {
-  const { reservation_id, method } = req.body;
-  const result = await initiatePaymentForReservation(reservation_id, method);
+  const { reservation_id, method, payer_phone } = req.body;
+  const result = await initiatePaymentForReservation(reservation_id, method, payer_phone);
   res.json(result);
 };
 
@@ -44,6 +44,15 @@ export const papiWebhook = async (req, res) => {
   }
 
   res.sendStatus(200);
+};
+
+// Déclenché par la page /paiement/simulation (mode sandbox, tant que Papi
+// n'est pas configuré) : rejoue localement ce que ferait le webhook réel.
+export const simulatePayment = async (req, res) => {
+  const { transactionId } = req.params;
+  const { status } = req.body;
+  const payment = await simulatePaymentResult(transactionId, status);
+  res.json(payment);
 };
 
 // Utilisé par la page de retour / de suivi du frontend. Ne fait que lire

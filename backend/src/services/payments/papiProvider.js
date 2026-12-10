@@ -1,21 +1,17 @@
 import axios from "axios";
 import crypto from "crypto";
 
-// Intégration Papi (papi.mg) : agrégateur malgache qui couvre carte
-// Visa/Mastercard (fournisseur "BRED"), MVola, Orange Money et Airtel
-// Money derrière une seule API. On utilise l'API "Payment Link" (lien de
-// paiement hébergé) plutôt que l'API "paiement direct" : elle couvre les
-// 4 moyens de paiement de façon uniforme (le client est toujours redirigé
-// vers une page Papi), alors que l'API directe ne gère pas la carte et
-// exige un code temporaire Orange Money composé par le client avant
-// l'appel. Doc : https://docs.papi.mg/
+// Intégration Papi (papi.mg), réservée à la carte Visa/Mastercard
+// (fournisseur "BRED") via l'API "Payment Link" (lien de paiement hébergé).
+// MVola, Orange Money et Airtel Money sont passés en intégration directe
+// (cf. mvolaProvider.js, orangeMoneyProvider.js, airtelMoneyProvider.js) :
+// on n'a pas pu vérifier de façon indépendante le sérieux/l'agrément de
+// Papi pour faire transiter de l'argent mobile money à Madagascar, donc on
+// limite son usage à la carte en attendant. Doc : https://docs.papi.mg/
 
 const BASE_URL = process.env.PAPI_BASE_URL || "https://app.papi.mg/engine/api";
 
 const PROVIDER_MAP = {
-  mvola: "MVOLA",
-  orange_money: "ORANGE_MONEY",
-  airtel_money: "AIRTEL_MONEY",
   card: "BRED",
 };
 

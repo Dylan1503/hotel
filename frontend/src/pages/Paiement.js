@@ -17,18 +17,30 @@ const Paiement = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const [method, setMethod] = useState("card");
+  const [phone, setPhone] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   const reservation = state?.reservation;
   const chambre = state?.chambre;
+  const isMobileMoney = method !== "card";
 
   const handlePay = async () => {
-    setIsLoading(true);
     setError("");
+
+    if (isMobileMoney && phone.trim().length < 6) {
+      setError("Entrez le numéro qui recevra la demande de paiement");
+      return;
+    }
+
+    setIsLoading(true);
     try {
-      const { paymentUrl } = await initiatePayment(id, method);
-      window.location.href = paymentUrl;
+      const { paymentUrl, transactionId } = await initiatePayment(id, method, isMobileMoney ? phone : undefined);
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+      } else {
+        navigate(`/paiement/retour?transaction_id=${transactionId}`);
+      }
     } catch (err) {
       setError(err.message || "Impossible de démarrer le paiement");
       setIsLoading(false);
@@ -103,6 +115,24 @@ const Paiement = () => {
             ))}
           </div>
 
+          {isMobileMoney && (
+            <div className="mb-6">
+              <label className="block text-[9px] uppercase tracking-widest text-[#2C2825]/40 mb-2">
+                Numéro {METHODS.find((m) => m.id === method)?.label}
+              </label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+261 34 00 000 00"
+                className="w-full bg-[#FBF7F2] border border-[#D4B595]/20 rounded-xl px-5 py-4 text-sm outline-none focus:border-[#D4B595] transition-all"
+              />
+              <p className="text-[9px] text-[#2C2825]/40 mt-2">
+                Une demande de confirmation sera envoyée sur ce numéro.
+              </p>
+            </div>
+          )}
+
           {error && (
             <p className="text-red-500 text-xs uppercase tracking-widest bg-red-50 p-4 rounded-xl mb-6 border-l-4 border-red-300">
               {error}
@@ -114,7 +144,11 @@ const Paiement = () => {
             disabled={isLoading}
             className="w-full py-5 bg-[#D4B595] text-[#2C2825] text-[10px] uppercase tracking-[0.4em] font-bold hover:bg-[#2C2825] hover:text-[#E5DCD3] transition-all duration-500 rounded-xl shadow-lg disabled:opacity-50"
           >
-            {isLoading ? "Redirection vers le paiement..." : "Payer maintenant"}
+            {isLoading
+              ? "Envoi de la demande..."
+              : isMobileMoney
+              ? "Envoyer la demande de paiement"
+              : "Payer maintenant"}
           </button>
         </motion.div>
       </main>

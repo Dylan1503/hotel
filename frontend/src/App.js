@@ -9,6 +9,7 @@ import ChambreDetail from "./pages/ChambreDetail";
 import ReservationForm from "./pages/ReservationForm";
 import Paiement from "./pages/Paiement";
 import PaiementRetour from "./pages/PaiementRetour";
+import PaiementSimulation from "./pages/PaiementSimulation";
 import Localisation from "./pages/Localisation.js";
 
 // ===== ADMIN =====
@@ -36,6 +37,7 @@ function App() {
       <Route path="/reservation/:id" element={<ReservationForm />} />
       <Route path="/paiement/:id" element={<Paiement />} />
       <Route path="/paiement/retour" element={<PaiementRetour />} />
+      <Route path="/paiement/simulation/:transactionId" element={<PaiementSimulation />} />
       <Route path="/localisation" element={<Localisation />} />
 
       {/* ================= ADMIN ================= */}
